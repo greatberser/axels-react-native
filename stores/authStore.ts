@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
-type User = { name: string; email: string };
+const KEY_SESSION = 'auth:session';
+
+type User = { email: string; name?: string };
 
 type AuthState = {
   user: User | null;
@@ -18,19 +20,19 @@ export const useAuthStore = create<AuthState>((set) => ({
   loading: true,
 
   login: async (user) => {
-    await AsyncStorage.setItem('auth:user', JSON.stringify(user));
+    await AsyncStorage.setItem(KEY_SESSION, JSON.stringify(user));
     set({ user, isAuthenticated: true });
   },
 
   logout: async () => {
-    await AsyncStorage.removeItem('auth:user');
+    await AsyncStorage.removeItem(KEY_SESSION);
     set({ user: null, isAuthenticated: false });
   },
 
   loadUser: async () => {
     set({ loading: true });
     try {
-      const raw = await AsyncStorage.getItem('auth:user');
+      const raw = await AsyncStorage.getItem(KEY_SESSION);
       if (raw) {
         const u: User = JSON.parse(raw);
         set({ user: u, isAuthenticated: true });
